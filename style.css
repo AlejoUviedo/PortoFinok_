@@ -1,0 +1,616 @@
+// --- CONFIG CONST ---
+const _SYS_KEY_VAL_9 = "k81a09z";
+
+// Lista completa mapeada desde la carpeta de imágenes
+const initialProducts = [
+    // --- TANDA 1 (.jpeg) ---
+    { id: "101", name: "Campera Bicolor Urbana", price: 58000, category: "abrigos", image: "images/img (1).jpeg" },
+    { id: "102", name: "Campera Metálica / Bronze", price: 62000, category: "abrigos", image: "images/img (2).jpeg" },
+    { id: "103", name: "Remera Oversize Basic Off-White", price: 32000, category: "remeras", image: "images/img (3).jpeg" },
+    { id: "104", name: "Remera Oversize Black Boxy", price: 32000, category: "remeras", image: "images/img (4).jpeg" },
+    { id: "105", name: "Campera Sublimada Denim Dark", price: 59000, category: "abrigos", image: "images/img (5).jpeg" },
+    { id: "106", name: "Conjunto Deportivo Bicolor", price: 65000, category: "conjuntos", image: "images/img (6).jpeg" },
+    { id: "107", name: "Buzo Hoodie Negro Red Accent", price: 48000, category: "abrigos", image: "images/img (7).jpeg" },
+    { id: "108", name: "Campera Inflable Beige Oversize", price: 64000, category: "abrigos", image: "images/img (8).jpeg" },
+    { id: "109", name: "Buzo Hoodie Sublimado Graff", price: 49000, category: "abrigos", image: "images/img (9).jpeg" },
+    { id: "110", name: "Remera Oversize Print Portrait", price: 34000, category: "remeras", image: "images/img (10).jpeg" },
+    { id: "111", name: "Buzo Hoodie Black Typo", price: 48000, category: "abrigos", image: "images/img (11).jpeg" },
+    { id: "112", name: "Campera Inflable Puffer Camel", price: 64000, category: "abrigos", image: "images/img (12).jpeg" },
+    { id: "113", name: "Pantalón Jogger Cargo Heavy Weight", price: 46000, category: "pantalones", image: "images/img (13).jpeg" },
+    { id: "114", name: "Buzo Cream Street Graphics", price: 47000, category: "abrigos", image: "images/img (14).jpeg" },
+    { id: "115", name: "Sweater Tejido Cream Oversize", price: 45000, category: "sweaters", image: "images/img (15).jpeg" },
+    { id: "116", name: "Buzo Hoodie Black Essential", price: 46000, category: "abrigos", image: "images/img (16).jpeg" },
+    { id: "117", name: "Campera Fleece Puffer Azul Noche", price: 62000, category: "abrigos", image: "images/img (17).jpeg" },
+    { id: "118", name: "Buzo Hoodie Heavy Fleece Grey", price: 48000, category: "abrigos", image: "images/img (18).jpeg" },
+
+    // --- TANDA 2 (.jpg) ---
+    { id: "201", name: "Remera Oversize Graphic Black", price: 32000, category: "remeras", image: "images/img (1).jpg" },
+    { id: "202", name: "Remera Boxy Dark Heavy", price: 32000, category: "remeras", image: "images/img (2).jpg" },
+    { id: "203", name: "Bermuda de Jean Wide Leg", price: 42000, category: "pantalones", image: "images/img (3).jpg" },
+    { id: "204", name: "Bermuda de Jean Denim Light", price: 42000, category: "pantalones", image: "images/img (4).jpg" },
+    { id: "205", name: "Bermuda de Jean Grey Washed", price: 42000, category: "pantalones", image: "images/img (5).jpg" },
+    { id: "206", name: "Chaleco Universitario Varsity Blue", price: 52000, category: "abrigos", image: "images/img (6).jpg" },
+    { id: "207", name: "Campera Varsity Bicolor Royal Blue", price: 58000, category: "abrigos", image: "images/img (7).jpg" },
+    { id: "208", name: "Chaleco Puffer Cream Urban", price: 52000, category: "abrigos", image: "images/img (8).jpg" },
+    { id: "209", name: "Campera Varsity Classic Blue", price: 58000, category: "abrigos", image: "images/img (9).jpg" },
+    { id: "210", name: "Remera Oversize Black Vintage", price: 32000, category: "remeras", image: "images/img (10).jpg" },
+    { id: "211", name: "Remera Oversize Skull Print", price: 34000, category: "remeras", image: "images/img (11).jpg" },
+    { id: "212", name: "Remera White Graphic Urban", price: 32000, category: "remeras", image: "images/img (12).jpg" },
+    { id: "213", name: "Bermuda Denim Classic Blue", price: 42000, category: "pantalones", image: "images/img (13).jpg" },
+    { id: "214", name: "Bermuda Jean Celeste Bleached", price: 42000, category: "pantalones", image: "images/img (14).jpg" },
+    { id: "215", name: "Bermuda Jean Grey Light", price: 42000, category: "pantalones", image: "images/img (15).jpg" },
+    { id: "216", name: "Bermuda Cargo Denim Dark", price: 44000, category: "pantalones", image: "images/img (16).jpg" },
+    { id: "217", name: "Jean Wide Leg Dark Washed", price: 52000, category: "pantalones", image: "images/img (17).jpg" },
+    { id: "218", name: "Jean Baggy Fit Black", price: 52000, category: "pantalones", image: "images/img (18).jpg" }
+];
+
+// Google Sign-In Callback
+function parseJwt(token) {
+    var base64Url = token.split('.')[1];
+    var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    var jsonPayload = decodeURIComponent(window.atob(base64).split('').map(function(c) {
+        return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+    }).join(''));
+    return JSON.parse(jsonPayload);
+}
+
+function handleCredentialResponse(response) {
+    const data = parseJwt(response.credential);
+    const user = { name: data.name, email: data.email, picture: data.picture, type: 'google' };
+    localStorage.setItem('portofino_user', JSON.stringify(user));
+    localStorage.removeItem('mode_ext_active');
+    window.dispatchEvent(new Event('userStateChanged'));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    
+    const whatsappNumber = "5493492627649"; 
+
+    // --- 1. GESTIÓN DE COLORES DEL SITIO ---
+    const primaryPicker = document.getElementById('color-primary-input');
+    const bgPicker = document.getElementById('color-bg-input');
+    const resetColorsBtn = document.getElementById('reset-colors-btn');
+
+    function loadSavedColors() {
+        const savedPrimary = localStorage.getItem('portofino_color_primary');
+        const savedBg = localStorage.getItem('portofino_color_bg');
+
+        if (savedPrimary) {
+            document.documentElement.style.setProperty('--color-primary', savedPrimary);
+            if (primaryPicker) primaryPicker.value = savedPrimary;
+        }
+        if (savedBg) {
+            document.documentElement.style.setProperty('--color-bg', savedBg);
+            if (bgPicker) bgPicker.value = savedBg;
+        }
+    }
+
+    if (primaryPicker) {
+        primaryPicker.addEventListener('input', (e) => {
+            const val = e.target.value;
+            document.documentElement.style.setProperty('--color-primary', val);
+            localStorage.setItem('portofino_color_primary', val);
+        });
+    }
+
+    if (bgPicker) {
+        bgPicker.addEventListener('input', (e) => {
+            const val = e.target.value;
+            document.documentElement.style.setProperty('--color-bg', val);
+            localStorage.setItem('portofino_color_bg', val);
+        });
+    }
+
+    if (resetColorsBtn) {
+        resetColorsBtn.addEventListener('click', () => {
+            localStorage.removeItem('portofino_color_primary');
+            localStorage.removeItem('portofino_color_bg');
+            document.documentElement.style.setProperty('--color-primary', '#111111');
+            document.documentElement.style.setProperty('--color-bg', '#fafafa');
+            if (primaryPicker) primaryPicker.value = '#111111';
+            if (bgPicker) bgPicker.value = '#fafafa';
+            showToast("Colores redefinidos por defecto");
+        });
+    }
+
+    loadSavedColors();
+
+    // --- 2. CARGA Y EDICIÓN DE PRODUCTOS ---
+    let products = JSON.parse(localStorage.getItem('portofino_products')) || initialProducts;
+    const productGrid = document.getElementById('product-grid');
+    const listRender88 = document.getElementById('list-render-88');
+
+    function saveProducts() {
+        localStorage.setItem('portofino_products', JSON.stringify(products));
+    }
+
+    function renderProducts(filter = 'all') {
+        const isExtMode = localStorage.getItem('mode_ext_active') === 'true';
+        productGrid.innerHTML = '';
+
+        products.forEach(prod => {
+            if (filter === 'all' || prod.category === filter) {
+                const card = document.createElement('article');
+                card.classList.add('product-card');
+                card.setAttribute('data-category', prod.category);
+
+                card.innerHTML = `
+                    <div class="product-image">
+                        <img src="${prod.image}" alt="${prod.name}" loading="lazy" onerror="this.src='images/img (1).jpeg'">
+                        ${isExtMode ? `<button class="btn-del-node" data-id="${prod.id}" title="Eliminar"><i class="fa-solid fa-trash"></i></button>` : ''}
+                    </div>
+                    <div class="product-info">
+                        <h3>${prod.name}</h3>
+                        <p class="price">$${Number(prod.price).toLocaleString('es-AR')}</p>
+                        <div class="size-container">
+                            <label>Talle:</label>
+                            <select class="size-select">
+                                <option value="S">S</option>
+                                <option value="M" selected>M</option>
+                                <option value="L">L</option>
+                                <option value="XL">XL</option>
+                            </select>
+                        </div>
+                        <button type="button" class="add-to-cart" data-name="${prod.name}" data-price="${prod.price}">AÑADIR AL CARRITO</button>
+                    </div>
+                `;
+                productGrid.appendChild(card);
+            }
+        });
+
+        if (isExtMode) {
+            renderListRender88();
+            document.querySelectorAll('.btn-del-node').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idToDelete = e.currentTarget.getAttribute('data-id');
+                    deleteProduct(idToDelete);
+                });
+            });
+        }
+
+        // Eventos para "Añadir al carrito"
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', (e) => {
+                const card = e.target.closest('.product-card');
+                const name = e.target.getAttribute('data-name');
+                let price = parseFloat(e.target.getAttribute('data-price')) || 0;
+                const sizeSelect = card.querySelector('.size-select');
+                const size = sizeSelect ? sizeSelect.value : 'M';
+
+                const existingItem = cart.find(item => item.name === name && item.size === size);
+
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ name, price, size, quantity: 1 });
+                }
+
+                updateCart();
+                showToast(`¡${name} (Talle ${size}) agregado!`);
+            });
+        });
+    }
+
+    function renderListRender88() {
+        if (!listRender88) return;
+        listRender88.innerHTML = '';
+
+        if (products.length === 0) {
+            listRender88.innerHTML = '<p class="empty-msg">No hay productos en la tienda.</p>';
+            return;
+        }
+
+        products.forEach(prod => {
+            const item = document.createElement('div');
+            item.classList.add('item-row-3');
+            item.innerHTML = `
+                <div class="item-desc-3">
+                    <img src="${prod.image}" alt="${prod.name}" onerror="this.src='images/img (1).jpeg'">
+                    <div>
+                        <strong>${prod.name}</strong>
+                        <p>$${Number(prod.price).toLocaleString('es-AR')} | <span style="text-transform:capitalize">${prod.category}</span></p>
+                    </div>
+                </div>
+                <button type="button" class="btn-del-subnode" data-id="${prod.id}">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            `;
+            listRender88.appendChild(item);
+        });
+
+        listRender88.querySelectorAll('.btn-del-subnode').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = e.currentTarget.getAttribute('data-id');
+                deleteProduct(id);
+            });
+        });
+    }
+
+    function deleteProduct(idToDelete) {
+        if (confirm("¿Estás seguro de que deseas eliminar este elemento?")) {
+            products = products.filter(p => p.id !== idToDelete);
+            saveProducts();
+            const activeFilter = document.querySelector('.filter-btn.active')?.getAttribute('data-filter') || 'all';
+            renderProducts(activeFilter);
+            showToast("Elemento removido.");
+        }
+    }
+
+    // Agregar Producto
+    const frmEntry401 = document.getElementById('frm-entry-401');
+    if (frmEntry401) {
+        frmEntry401.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('prod-title').value;
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const category = document.getElementById('prod-category').value;
+            const fileInput = document.getElementById('prod-img-file');
+            const urlInput = document.getElementById('prod-img-url').value;
+
+            const newProdId = Date.now().toString();
+
+            const createProduct = (imgSrc) => {
+                const newProduct = {
+                    id: newProdId,
+                    name: title,
+                    price: price,
+                    category: category,
+                    image: imgSrc || 'images/img (1).jpeg'
+                };
+                products.unshift(newProduct);
+                saveProducts();
+                renderProducts();
+                frmEntry401.reset();
+                showToast("¡Registrado con éxito!");
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(evt) {
+                    createProduct(evt.target.result);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else if (urlInput.trim() !== "") {
+                createProduct(urlInput.trim());
+            } else {
+                createProduct('images/img (1).jpeg');
+            }
+        });
+    }
+
+    // --- 3. MENÚ MÓVIL ---
+    const mobileMenuBtn = document.getElementById('mobile-menu');
+    const navLinks = document.getElementById('nav-links');
+
+    if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', () => { navLinks.classList.toggle('active'); });
+    }
+
+    document.querySelectorAll('.nav-links a').forEach(item => {
+        item.addEventListener('click', () => {
+            if (navLinks.classList.contains('active')) navLinks.classList.remove('active');
+        });
+    });
+
+    // --- 4. FILTROS ---
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            filterBtns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderProducts(btn.getAttribute('data-filter'));
+        });
+    });
+
+    // --- 5. CARRITO Y CHECKOUT ---
+    let cart = JSON.parse(localStorage.getItem('portofino_cart')) || [];
+    cart = cart.filter(item => item && !isNaN(item.price) && !isNaN(item.quantity));
+
+    const cartCountElement = document.getElementById('cart-count');
+    const cartModal = document.getElementById('cart-modal');
+    const cartIcon = document.getElementById('cart-icon');
+    const closeCartBtn = document.getElementById('close-cart');
+    const cartItemsContainer = document.getElementById('cart-items');
+    const cartTotalElement = document.getElementById('cart-total');
+    const toastElement = document.getElementById('toast');
+
+    function showToast(message) {
+        if (!toastElement) return;
+        toastElement.textContent = message;
+        toastElement.classList.add('show');
+        setTimeout(() => { toastElement.classList.remove('show'); }, 2000);
+    }
+
+    function updateCart() {
+        localStorage.setItem('portofino_cart', JSON.stringify(cart));
+        let totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+        cartCountElement.textContent = totalItems;
+
+        cartItemsContainer.innerHTML = '';
+        let totalPrice = 0;
+
+        if (cart.length === 0) {
+            cartItemsContainer.innerHTML = '<p style="text-align:center; padding: 20px 0; color:#777;">Tu carrito está vacío.</p>';
+        } else {
+            cart.forEach((item, index) => {
+                let subtotal = item.price * item.quantity;
+                totalPrice += subtotal;
+                
+                const itemDiv = document.createElement('div');
+                itemDiv.classList.add('cart-item');
+                itemDiv.innerHTML = `
+                    <div class="cart-item-info">
+                        <h4>${item.name}</h4>
+                        <p>Talle: <strong>${item.size}</strong> | $${item.price.toLocaleString('es-AR')}</p>
+                        <div class="cart-qty-controls">
+                            <button class="qty-btn btn-minus" data-index="${index}">-</button>
+                            <span>${item.quantity}</span>
+                            <button class="qty-btn btn-plus" data-index="${index}">+</button>
+                            <button class="remove-item" data-index="${index}">Quitar</button>
+                        </div>
+                    </div>
+                    <div>
+                        <strong>$${subtotal.toLocaleString('es-AR')}</strong>
+                    </div>
+                `;
+                cartItemsContainer.appendChild(itemDiv);
+            });
+        }
+
+        cartTotalElement.textContent = `Total: $${totalPrice.toLocaleString('es-AR')}`;
+
+        document.querySelectorAll('.btn-plus').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = e.target.getAttribute('data-index');
+                cart[idx].quantity += 1;
+                updateCart();
+            });
+        });
+
+        document.querySelectorAll('.btn-minus').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = e.target.getAttribute('data-index');
+                if (cart[idx].quantity > 1) cart[idx].quantity -= 1;
+                else cart.splice(idx, 1);
+                updateCart();
+            });
+        });
+
+        document.querySelectorAll('.remove-item').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const idx = e.target.getAttribute('data-index');
+                cart.splice(idx, 1);
+                updateCart();
+            });
+        });
+    }
+
+    updateCart();
+
+    cartIcon.addEventListener('click', () => { cartModal.style.display = 'block'; });
+    closeCartBtn.addEventListener('click', () => { cartModal.style.display = 'none'; });
+
+    // --- 6. PESTAÑA / MODAL Y SESIÓN ---
+    const userModal = document.getElementById('user-modal');
+    const userIcon = document.getElementById('user-icon');
+    const closeUserModalBtn = document.getElementById('close-user-modal');
+    const authView = document.getElementById('auth-view');
+    const profileView = document.getElementById('profile-view');
+    const pnlCtrl77 = document.getElementById('pnl-ctrl-77');
+    const userNameTag = document.getElementById('user-name-tag');
+
+    const tabLoginBtn = document.getElementById('tab-login-btn');
+    const tabRegisterBtn = document.getElementById('tab-register-btn');
+    const tabSecX91 = document.getElementById('tab-sec-x91');
+    
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const frmVal392 = document.getElementById('frm-val-392');
+
+    // Navegación Sub-Pestañas
+    const btnSubList = document.getElementById('btn-sub-list');
+    const btnSubNew = document.getElementById('btn-sub-new');
+    const btnSubTheme = document.getElementById('btn-sub-theme');
+
+    const subBoxList = document.getElementById('sub-box-list');
+    const subBoxNew = document.getElementById('sub-box-new');
+    const subBoxTheme = document.getElementById('sub-box-theme');
+
+    function switchSubTab(activeTabBtn, activeSubview) {
+        [btnSubList, btnSubNew, btnSubTheme].forEach(b => b?.classList.remove('active'));
+        [subBoxList, subBoxNew, subBoxTheme].forEach(v => v?.classList.remove('active'));
+        activeTabBtn?.classList.add('active');
+        activeSubview?.classList.add('active');
+    }
+
+    if (btnSubList) btnSubList.addEventListener('click', () => switchSubTab(btnSubList, subBoxList));
+    if (btnSubNew) btnSubNew.addEventListener('click', () => switchSubTab(btnSubNew, subBoxNew));
+    if (btnSubTheme) btnSubTheme.addEventListener('click', () => switchSubTab(btnSubTheme, subBoxTheme));
+
+    function switchAuthTab(activeBtn, activeForm) {
+        [tabLoginBtn, tabRegisterBtn, tabSecX91].forEach(b => b.classList.remove('active'));
+        [loginForm, registerForm, frmVal392].forEach(f => f.classList.remove('active'));
+        activeBtn.classList.add('active');
+        activeForm.classList.add('active');
+    }
+
+    tabLoginBtn.addEventListener('click', () => switchAuthTab(tabLoginBtn, loginForm));
+    tabRegisterBtn.addEventListener('click', () => switchAuthTab(tabRegisterBtn, registerForm));
+    tabSecX91.addEventListener('click', () => switchAuthTab(tabSecX91, frmVal392));
+
+    userIcon.addEventListener('click', () => { userModal.style.display = 'block'; });
+    closeUserModalBtn.addEventListener('click', () => { userModal.style.display = 'none'; });
+
+    window.addEventListener('click', (e) => {
+        if (e.target === cartModal) cartModal.style.display = 'none';
+        if (e.target === userModal) userModal.style.display = 'none';
+    });
+
+    function renderUserSession() {
+        const isExtMode = localStorage.getItem('mode_ext_active') === 'true';
+        const currentUser = JSON.parse(localStorage.getItem('portofino_user'));
+
+        if (isExtMode) {
+            authView.style.display = 'none';
+            profileView.style.display = 'none';
+            pnlCtrl77.style.display = 'block';
+            userNameTag.textContent = 'MODE K9';
+        } else if (currentUser) {
+            authView.style.display = 'none';
+            pnlCtrl77.style.display = 'none';
+            profileView.style.display = 'block';
+
+            document.getElementById('profile-name').textContent = `Hola, ${currentUser.name || 'Usuario'}`;
+            document.getElementById('profile-email').textContent = currentUser.email || '';
+            userNameTag.textContent = (currentUser.name || 'Usuario').split(' ')[0];
+
+            if (currentUser.picture) {
+                document.getElementById('profile-avatar').innerHTML = `<img src="${currentUser.picture}" alt="Avatar" class="avatar-img">`;
+            } else {
+                document.getElementById('profile-avatar').innerHTML = `<i class="fa-solid fa-user-check"></i>`;
+            }
+
+            document.getElementById('user-phone').value = currentUser.phone || '';
+            document.getElementById('user-address').value = currentUser.address || '';
+            renderUserOrders();
+        } else {
+            authView.style.display = 'block';
+            profileView.style.display = 'none';
+            pnlCtrl77.style.display = 'none';
+            userNameTag.textContent = '';
+        }
+
+        const activeFilter = document.querySelector('.filter-btn.active')?.getAttribute('data-filter') || 'all';
+        renderProducts(activeFilter);
+    }
+
+    window.addEventListener('userStateChanged', renderUserSession);
+
+    // Ingreso por código de validación
+    frmVal392.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const enteredPass = document.getElementById('inp-pass-981').value;
+        if (enteredPass === _SYS_KEY_VAL_9) {
+            localStorage.setItem('mode_ext_active', 'true');
+            localStorage.removeItem('portofino_user');
+            renderUserSession();
+            showToast("¡Acceso verificado!");
+            document.getElementById('inp-pass-981').value = '';
+        } else {
+            alert("Código inválido.");
+        }
+    });
+
+    // Salir del Modo Avanzado
+    document.getElementById('btn-exit-pnl').addEventListener('click', () => {
+        localStorage.removeItem('mode_ext_active');
+        renderUserSession();
+        showToast("Sesión de control finalizada.");
+    });
+
+    // Login Común
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value;
+        localStorage.setItem('portofino_user', JSON.stringify({ name: email.split('@')[0], email: email, type: 'local' }));
+        localStorage.removeItem('mode_ext_active');
+        renderUserSession();
+        showToast("¡Sesión iniciada!");
+    });
+
+    // Registro Común
+    registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value;
+        const email = document.getElementById('reg-email').value;
+        localStorage.setItem('portofino_user', JSON.stringify({ name: name, email: email, type: 'local' }));
+        localStorage.removeItem('mode_ext_active');
+        renderUserSession();
+        showToast("¡Cuenta creada!");
+    });
+
+    // Guardar Perfil
+    document.getElementById('save-profile-btn').addEventListener('click', () => {
+        let user = JSON.parse(localStorage.getItem('portofino_user'));
+        if (user) {
+            user.phone = document.getElementById('user-phone').value;
+            user.address = document.getElementById('user-address').value;
+            localStorage.setItem('portofino_user', JSON.stringify(user));
+            showToast("Datos de envío guardados.");
+        }
+    });
+
+    // Logout Usuario
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        localStorage.removeItem('portofino_user');
+        renderUserSession();
+        showToast("Sesión cerrada.");
+    });
+
+    // Render Historial
+    function renderUserOrders() {
+        const ordersListContainer = document.getElementById('user-orders-list');
+        const orders = JSON.parse(localStorage.getItem('portofino_orders')) || [];
+
+        if (orders.length === 0) {
+            ordersListContainer.innerHTML = '<p class="empty-msg">No tenés pedidos guardados aún.</p>';
+        } else {
+            ordersListContainer.innerHTML = '';
+            orders.forEach(ord => {
+                const item = document.createElement('div');
+                item.classList.add('order-card-item');
+                item.innerHTML = `
+                    <p><strong>Fecha:</strong> ${ord.date}</p>
+                    <p><strong>Total:</strong> $${ord.total.toLocaleString('es-AR')}</p>
+                    <p class="order-summary-text">${ord.summary}</p>
+                `;
+                ordersListContainer.appendChild(item);
+            });
+        }
+    }
+
+    renderUserSession();
+
+    // --- 7. CHECKOUT POR WHATSAPP ---
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+        if (cart.length === 0) {
+            alert("Tu carrito está vacío.");
+            return;
+        }
+
+        const currentUser = JSON.parse(localStorage.getItem('portofino_user'));
+        let message = "Hola PORTOFINO! Quisiera realizar el siguiente pedido:%0A%0A";
+        let total = 0;
+
+        cart.forEach((item, i) => {
+            let subtotal = item.price * item.quantity;
+            message += `${i + 1}. *${item.name}*%0A`;
+            message += `   • Talle: ${item.size}%0A`;
+            message += `   • Cantidad: ${item.quantity}%0A`;
+            message += `   • Subtotal: $${subtotal.toLocaleString('es-AR')}%0A%0A`;
+            total += subtotal;
+        });
+
+        message += `*TOTAL A PAGAR: $${total.toLocaleString('es-AR')}*%0A%0A`;
+
+        if (currentUser) {
+            message += `*DATOS DEL CLIENTE:*%0A`;
+            message += `• Nombre: ${currentUser.name || 'No especificado'}%0A`;
+            if (currentUser.phone) message += `• Teléfono: ${currentUser.phone}%0A`;
+            if (currentUser.address) message += `• Dirección: ${currentUser.address}%0A`;
+            message += `%0A`;
+        }
+
+        message += `Quedo a la espera de las instrucciones para realizar el pago. ¡Muchas gracias!`;
+
+        const orders = JSON.parse(localStorage.getItem('portofino_orders')) || [];
+        orders.unshift({
+            date: new Date().toLocaleDateString('es-AR'),
+            total: total,
+            summary: cart.map(c => `${c.quantity}x ${c.name} (${c.size})`).join(', ')
+        });
+        localStorage.setItem('portofino_orders', JSON.stringify(orders));
+
+        window.open(`https://wa.me/${whatsappNumber}?text=${message}`, '_blank');
+    });
+});
